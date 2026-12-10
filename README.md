@@ -74,8 +74,7 @@ Keep `requirements.txt` as the source of truth for the versions required by the 
 ### 1. Clone the repository
 
 ```powershell
-git clone <your-repository-url>
-cd ios-re-agent
+git clone https://github.com/Saral-09/ios-reverse-engineering-agent.git
 ```
 
 ### 2. Create and activate a virtual environment
@@ -161,21 +160,6 @@ Any cost-per-token values used by the application are estimates. Check the prici
 - The application may not retrieve every caller, callee, reference or data structure automatically.
 - Large functions can exceed model output limits. Break the investigation into smaller tasks.
 - The tool does not establish runtime behaviour unless that is separately tested.
-
-## Security and repository hygiene
-
-Only analyse binaries and applications that you own or are authorised to inspect.
-
-Before pushing to GitHub, check that the repository does **not** contain:
-
-- `.env`, API keys, tokens, passwords or private certificates.
-- `.venv/`, Python caches or local log files.
-- Original application binaries, decrypted executables or proprietary game assets.
-- Ghidra project databases, imported binaries or temporary analysis files.
-- Extracted metadata dumps such as `dump.cs` unless you own the contents and have a clear reason to publish them.
-- Personal analysis reports that contain private data, account identifiers or unpublished findings.
-
-The GitHub repository should contain the agent code and reusable documentation, not the target application or its private data.
 
 ## Project status
 
