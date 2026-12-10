@@ -1,126 +1,148 @@
-# Architecture
+# iOS Reverse Engineering Agent
 
-This document explains how my iOS Reverse Engineering Agent works and how the different components communicate.
+A small AI-assisted reverse-engineering tool I built to help analyse native iOS game binaries with Ghidra and Microsoft AI Foundry.
 
-## Overview
+The project uses **GhidrAssistMCP** to connect Python with my local Ghidra instance and retrieve function information, pseudocode and assembly evidence. It then sends the selected evidence to a model deployed in Microsoft Foundry and displays the analysis in a Streamlit app.
 
-The application uses Ghidra for binary analysis, GhidrAssistMCP to retrieve analysis evidence, Python to manage the workflow, Microsoft Foundry for AI analysis and Streamlit for the interface.
+The main goal is to make reverse engineering easier to investigate and explain. I use it to follow function calls, understand ARM64 instructions, inspect data flow and keep track of what is confirmed versus what is still an assumption.
+
+> This is a development project, not an automated decompiler or a replacement for Ghidra. AI-generated conclusions need to be checked against the actual disassembly and other evidence.
+
+## What it does
+
+- Provides a Streamlit interface for starting and reviewing an investigation.
+- Connects to Ghidra through GhidrAssistMCP using a local MCP connection.
+- Retrieves selected function information and assembly evidence.
+- Uses Microsoft Foundry Chat Completions to analyse the retrieved evidence.
+- Retrieves optional callers, callees and local variables.
+- Applies configurable limits to tool output and total evidence.
+- Displays analysis reports, token usage and estimated request cost.
+
+## Technologies Used
+
+| Component | Technology |
+|---|---|
+| Interface | Streamlit |
+| Language | Python |
+| Reverse engineering | Ghidra |
+| Ghidra integration | GhidrAssistMCP |
+| MCP connection | Local SSE |
+| AI model provider | Microsoft AI Foundry |
+| Model API | Chat Completions |
+| Model deployment | `gpt-6.2-sol` |
+
+The application uses a local GhidrAssistMCP connection to retrieve evidence from Ghidra. It sends selected evidence to Microsoft Foundry for analysis. It does not use a saved Foundry Agent or the Responses API.
+
+## Project Structure
 
 ```text
-              User
-               |
-               v
-        Streamlit Interface
-             app.py
-               |
-               v
-    ReverseEngineeringAgent
-               |
-       +-------+-------+
-       |               |
-       v               v
-GhidraMCPClient   Microsoft Foundry
-       |          Chat Completions
-       v               |
- GhidrAssistMCP        |
-  Local MCP / SSE      |
-       |               |
-       v               |
-     Ghidra            |
-       |               |
-       +-------+-------+
-               |
-               v
-        Analysis Report
-         in Streamlit
+ios-reverse-engineering-agent/
+│
+├── app.py
+├── foundry_agent.py
+├── ghidra_mcp_client.py
+│
+├── requirements.txt
+├── README.md
+├── ARCHITECTURE.md
+├── .env.example
+└── .gitignore
 ```
 
-The target binary is opened and analysed locally in Ghidra. GhidrAssistMCP exposes Ghidra functionality through a local MCP connection, allowing Python to retrieve selected analysis evidence.
+## Requirements
 
-The retrieved evidence is then sent to Microsoft Foundry for interpretation.
+- Windows, macOS or Linux.
+- Python 3.14.3 (development environment).
+- Ghidra with GhidrAssistMCP running locally.
+- A Microsoft Foundry project and available model deployment.
+- Azure authentication with access to the Foundry project.
+- Python packages listed in `requirements.txt`.
 
-## Main Components
+## Setup on Windows
 
-### 1. Streamlit Interface
+### 1. Clone the repository
 
-`app.py` provides the user interface.
+```powershell
+git clone https://github.com/Saral-09/ios-reverse-engineering-agent.git
+cd ios-reverse-engineering-agent
+```
 
-It allows me to:
+### 2. Create and activate a virtual environment
 
-- Enter a function name or address.
-- Specify the Ghidra program.
-- Enter an investigation question.
-- Select additional evidence such as callers, callees and local variables.
-- Test the Ghidra and Foundry connections.
-- View the generated report and token usage.
-- Download the report as a Markdown file.
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
 
-### 2. GhidrAssistMCP
+### 3. Install dependencies
 
-GhidrAssistMCP connects my local Ghidra instance with the Python application through the Model Context Protocol (MCP).
+```powershell
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
 
-The local connection uses the SSE endpoint:
+### 4. Configure environment variables
+
+Copy `.env.example` to `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Update the configuration with your own Foundry project endpoint, model deployment and GhidrAssistMCP endpoint.
+
+Do not commit `.env` to GitHub.
+
+### 5. Start Ghidra and GhidrAssistMCP
+
+Open the target binary in Ghidra and make sure GhidrAssistMCP is running.
+
+The local endpoint used during development is:
 
 ```text
 http://127.0.0.1:8080/sse
 ```
 
-It allows the Python application to retrieve selected information from Ghidra, such as function details, pseudocode, disassembly and cross-references.
+### 6. Authenticate with Azure
 
-### 3. Python Orchestration
+```powershell
+az login
+```
 
-The Python application manages communication between GhidrAssistMCP and Microsoft Foundry.
+Make sure your Azure account has permission to access the Foundry project.
 
-Its responsibilities are to:
+### 7. Run the Streamlit app
 
-- Connect to the local Ghidra MCP server.
-- Retrieve the requested function information.
-- Collect optional callers, callees and local variables.
-- Apply limits to the retrieved evidence.
-- Prepare the model request.
-- Send the selected evidence to Microsoft Foundry.
-- Return the generated report and usage information to Streamlit.
+```powershell
+python -m streamlit run app.py
+```
 
-### 4. Microsoft Foundry
-
-Microsoft Foundry is used for AI-assisted analysis through the Chat Completions API.
-
-The model receives the investigation question and selected Ghidra evidence. It then analyses the supplied information and generates a report explaining the function, instructions, calculations and relevant data flow.
-
-Ghidra provides the actual binary evidence, while the model helps interpret and explain it.
-
-## Analysis Workflow
+## Basic Workflow
 
 1. Open the target binary in Ghidra.
 2. Start GhidrAssistMCP.
-3. Launch the Streamlit application.
-4. Enter the target function and investigation question.
-5. Python retrieves the requested evidence through GhidrAssistMCP.
-6. The selected evidence is sent to Microsoft Foundry.
-7. The model analyses the information and generates a report.
-8. Streamlit displays the report, evidence logs and usage information.
-9. Verify important findings against the original Ghidra analysis.
-
-## Evidence and Request Limits
-
-The application uses configurable limits to control how much Ghidra evidence is sent to the model.
-
-This helps avoid unnecessarily large requests, excessive token usage and incomplete responses caused by output limits.
-
-The application also displays token usage and estimated request cost when those details are available.
+3. Start the Streamlit application.
+4. Enter the function name or address and investigation question.
+5. Select which additional evidence to retrieve, such as callers, callees or local variables.
+6. The Python application retrieves the evidence through GhidrAssistMCP and sends the selected information to Microsoft Foundry.
+7. Review the analysis report and verify important findings in Ghidra.
 
 ## Limitations
 
-- The analysis depends on the information successfully retrieved from Ghidra.
-- Some functions may have incomplete decompiler output.
-- Large functions may need to be investigated in smaller parts.
-- A static call path does not confirm actual runtime execution.
-- AI-generated explanations need to be verified against the original assembly and other Ghidra evidence.
+- The quality of the report depends on the evidence successfully retrieved from Ghidra.
+- Some functions may have incomplete pseudocode or missing information.
+- The application may not retrieve every caller, callee or data reference automatically.
+- Large functions can exceed model output limits.
+- Static analysis does not confirm runtime behaviour or server-side logic.
 
 ## Security
 
-The target binary and Ghidra project remain in the local analysis environment.
+Only analyse binaries and applications that you own or are authorised to inspect.
 
-However, the selected evidence retrieved through GhidrAssistMCP is sent to the configured Microsoft Foundry deployment.
+The target binary is analysed locally in Ghidra. However, selected function information, pseudocode and assembly evidence are sent to Microsoft Foundry for analysis.
 
-Credentials, original application binaries, extracted game code and private Ghidra project files should not be included in the public GitHub repository.
+Do not upload original game binaries, extracted application dumps, Ghidra databases, credentials or private analysis data to the public repository.
+
+## Project Status
+
+This is an actively developed prototype. I am continuing to improve evidence retrieval, report consistency and how the model explains reverse-engineering findings.
