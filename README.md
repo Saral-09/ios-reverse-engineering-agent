@@ -41,16 +41,14 @@ The repository should stay small and only contain the code and documentation nee
 
 ```text
 ios-re-agent/
+├── .env.example
+├── .gitignore
 ├── app.py
+├── foundry_agent.py
 ├── requirements.txt
 ├── README.md
 ├── ARCHITECTURE.md
-├── .env.example
-├── .gitignore
-├── prompts/
-│   └── analysis_prompt.md          # Optional: reusable analysis instructions
-└── tests/
-    └── test_foundry_connection.py  # Optional: sanitised connection test
+
 ```
 
 Only create the `prompts/` and `tests/` folders if you are actually keeping reusable prompts or tests in the repository. If the current project has more Python modules, keep them and reflect the real layout here.
