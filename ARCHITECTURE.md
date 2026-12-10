@@ -135,14 +135,6 @@ python -m streamlit run app.py
 - Large functions can exceed model output limits.
 - Static analysis does not confirm runtime behaviour or server-side logic.
 
-## Security
-
-Only analyse binaries and applications that you own or are authorised to inspect.
-
-The target binary is analysed locally in Ghidra. However, selected function information, pseudocode and assembly evidence are sent to Microsoft Foundry for analysis.
-
-Do not upload original game binaries, extracted application dumps, Ghidra databases, credentials or private analysis data to the public repository.
-
 ## Project Status
 
 This is an actively developed prototype. I am continuing to improve evidence retrieval, report consistency and how the model explains reverse-engineering findings.
