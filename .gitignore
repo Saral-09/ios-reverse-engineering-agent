@@ -1,0 +1,46 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Logs and generated reports
+*.log
+logs/
+reports/
+
+# Local reverse-engineering data
+*.i64
+*.rep/
+*.gpr
+*.gdt
+*.gbf
+*.gpf
+*.gzf
+*.class
+*.jar
+*.apk
+*.ipa
+*.dylib
+*.so
+*.dll
+*.exe
+*.bin
+*.dat
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Extracted/decompiled target output
+dump*.cs
