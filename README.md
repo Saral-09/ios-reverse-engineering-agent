@@ -113,8 +113,18 @@ Make sure your Azure account has permission to access the Foundry project.
 
 ### 7. Run the Streamlit app
 
+Make sure you are inside the project directory and run:
+
 ```powershell
-python -m streamlit run app.py
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+This uses the Python interpreter inside the project's virtual environment to start Streamlit.
+
+Once the application starts, open the local URL displayed in the terminal, usually:
+
+```text
+http://localhost:8501
 ```
 
 ## Basic Workflow
